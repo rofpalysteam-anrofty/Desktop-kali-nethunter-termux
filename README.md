@@ -1,25 +1,25 @@
-# Kali NetHunter for Termux — XFCE Desktop
+# Kali NetHunter Full for Termux — XFCE Desktop
 
-A guided installer for Kali NetHunter ARM64 on Android devices running Termux. It supports three root filesystem variants and can configure an XFCE desktop through Termux:X11.
+An automated installer for the **Kali NetHunter Full ARM64 root filesystem** on Android devices running Termux. This project is intentionally limited to the Full edition; Minimal and Nano are not supported by this installer.
 
 ## Features
 
-- Kali NetHunter **Full**, **Minimal**, and **Nano** rootfs choices.
-- Automated Termux package preparation and rootfs installation.
-- SHA-256 checksum verification when the official checksum file contains the selected image.
-- Creates the `kali` (regular user) and `kali-gui` (XFCE) commands.
-- Configures a Kali user, DNS, and common proot compatibility fixes.
-- Animated terminal progress display when running in an interactive terminal.
-- Installation log: `$HOME/kali-instan.log`.
+- Installs the official Kali NetHunter **Full** ARM64 root filesystem.
+- Prepares Termux packages and downloads the required Kali image.
+- Verifies the downloaded image with SHA-256 when a matching entry is available in Kali's checksum file.
+- Creates the `kali` command for a regular user and `kali-gui` for the XFCE desktop.
+- Configures the Kali user, password, DNS, and common proot compatibility fixes.
+- Provides animated terminal progress when run interactively.
+- Writes an installation log to `$HOME/kali-instan.log`.
 
 ## Requirements
 
-- Android device with an **ARM64 / aarch64** processor.
+- An Android device with an **ARM64 / aarch64** processor.
 - Termux installed from a trusted, maintained distribution source.
 - A stable internet connection.
-- At least **12 GB of free storage** is recommended by the installer.
-- Termux:X11 app installed for the graphical desktop.
-- Keep Termux open during installation. Disable battery restrictions for Termux if Android stops background work.
+- At least **12 GB of free storage** is recommended.
+- The Termux:X11 Android application for the graphical desktop.
+- Keep Termux open during installation. If Android stops background tasks, set Termux battery usage to unrestricted.
 
 ## Installation
 
@@ -33,25 +33,17 @@ chmod +x kali-instan.sh
 bash kali-instan.sh
 ```
 
-The installer presents a variant menu:
+The script installs **Kali NetHunter Full only**. It does not offer Minimal or Nano choices.
 
-| Choice | Variant | Description |
-| --- | --- | --- |
-| 1 | **Full** | Larger image with a broad set of Kali tools. |
-| 2 | **Minimal** | Smaller base image; the installer adds XFCE desktop packages. |
-| 3 | **Nano** | Compact base image; the installer adds XFCE desktop packages. |
+## Kali account
 
-Image sizes can change when Kali updates its rootfs. The installer downloads the image matching the selected variant.
-
-## First-run account setup
-
-Follow the prompts to select a Linux username and password. The script's built-in default password is `123456`, which is weak. Set a strong password during setup or change it immediately inside Kali:
+Follow the prompts to choose a Linux username and password. The default username is `kyto`. The script's built-in default password is `123456`, which is weak; choose a strong password during setup. You can change it later inside Kali:
 
 ```bash
 passwd
 ```
 
-Do not reuse passwords from other accounts. The default username is `kyto`.
+Never reuse a password from another account.
 
 ## Starting Kali
 
@@ -76,17 +68,15 @@ Start the XFCE desktop:
 kali-gui
 ```
 
-The desktop session uses display `:0`. If the graphical session does not appear, check that Termux:X11 is installed and that Android has not restricted Termux or Termux:X11 in the background.
+The desktop session uses display `:0`. If the desktop does not appear, check that Termux:X11 is installed and that Android has not restricted Termux or Termux:X11 in the background.
 
 ## Logs and troubleshooting
 
-View the latest installer log:
+View the last 40 lines of the installation log:
 
 ```bash
 tail -n 40 "$HOME/kali-instan.log"
 ```
-
-If installation fails, review the last error and the log before retrying. The installer is designed to skip some already completed steps, but a failed or interrupted rootfs extraction may require removing the incomplete `$HOME/kali-arm64` directory before running it again. **Back up any files you need before deleting that directory.**
 
 Check the device architecture:
 
@@ -94,21 +84,22 @@ Check the device architecture:
 uname -m
 ```
 
-The installer supports `aarch64` only.
+The installer supports `aarch64` only. If installation fails, review the log before retrying. An interrupted rootfs extraction may leave an incomplete `$HOME/kali-arm64` directory. Back up any files you need before removing an incomplete installation directory.
 
 ## Important notes
 
-- This project uses Kali's published NetHunter rootfs images. It is not an official Kali Linux or Termux project.
-- Review the script before executing it and understand the commands it runs with your Termux permissions.
-- Root access to Android is not provided or required; Kali runs in a proot environment.
-- Some Kali tools that require kernel-level features, privileged networking, USB access, or a real Android root environment may not work in proot.
-- Package availability, image filenames, and installation requirements may change upstream.
+- This project uses Kali's published NetHunter Full rootfs image. It is not an official Kali Linux or Termux project.
+- This installer is **Full edition only**. Minimal and Nano are deliberately excluded.
+- Review the script before running it and understand the commands it executes with your Termux permissions.
+- Android root access is not provided or required; Kali runs in a proot environment.
+- Tools requiring kernel-level features, privileged networking, USB access, or a rooted Android environment may not work in proot.
+- Image filenames, package availability, and installation requirements may change upstream.
 - Use security tools only on systems and networks you own or are explicitly authorized to test.
 
 ## Project files
 
-- `kali-instan.sh` — automated installer.
-- `README.md` — English documentation and usage guide.
+- `kali-instan.sh` — Kali NetHunter Full installer.
+- `README.md` — English installation and usage guide.
 
 ## License
 

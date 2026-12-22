@@ -26,8 +26,6 @@ An automated installer for the **Kali NetHunter Full ARM64 root filesystem** on 
 Open Termux and run:
 
 ```bash
-pkg update -y
-pkg install -y curl
 curl -fL -o kali-instan.sh https://raw.githubusercontent.com/rofpalysteam-anrofty/Desktop-kali-nethunter-termux/main/kali-instan.sh
 chmod +x kali-instan.sh
 bash kali-instan.sh

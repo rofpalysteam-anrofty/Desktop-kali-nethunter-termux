@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>ARM64 · Kali NetHunter · XFCE · Termux:X11</b><br>
-  A guided desktop setup project for Android devices running Termux.
+  A guided Kali Linux desktop setup project for Android devices running Termux.
 </p>
 
 <p align="center">
@@ -31,22 +31,25 @@
 
 ## ✦ Features
 
-- Guided Kali NetHunter rootfs installation for **ARM64**.
+- Guided Kali NetHunter rootfs installation for ARM64 devices.
 - XFCE desktop launched through Termux:X11.
-- Termux package preparation and Kali package setup.
+- Termux package preparation and Kali desktop package setup.
 - Convenience launch commands: `kali`, `kali -r`, and `kali-gui`.
-- Desktop compatibility adjustments for proot environments.
-- Installation log at `~/kali-instan.log`.
+- Proot compatibility adjustments for desktop startup.
+- Installation log saved at `~/kali-instan.log`.
 
 ## ✦ Requirements
 
-- Android device with ARM64 / `aarch64`.
+- An Android device with ARM64 / `aarch64` architecture.
 - Termux installed from a trusted, supported distribution source.
-- Termux:X11 Android app and its Termux package.
-- Stable internet connection and approximately 12 GB free storage (more may be needed).
-- Keep Termux running while installation is in progress.
+- The Termux:X11 Android app and its matching Termux package.
+- A stable internet connection.
+- At least approximately 12 GB of free storage is recommended.
+- Keep Termux open while installation is running.
 
-## ✦ Quick start
+## ✦ Installation
+
+Clone this repository and start the installer:
 
 ```bash
 pkg update
@@ -54,46 +57,62 @@ pkg install -y git
 git clone https://github.com/rofpalysteam-anrofty/Desktop-kali-nethunter-termux.git
 cd Desktop-kali-nethunter-termux
 chmod +x kali-instan.sh
-./kali-instan.sh
+bash kali-instan.sh
 ```
 
-Optional preview mode (does not install Kali):
+The installer checks that it is running inside Termux on an ARM64 device, prepares the required packages, downloads the Kali NetHunter root filesystem, and verifies its SHA-256 checksum when a matching checksum entry is available. It then configures the Kali environment and installs the XFCE desktop.
 
-```bash
-./kali-instan.sh --demo
-```
+### Kali rootfs variants
 
-## ✦ Start the desktop
+Kali NetHunter rootfs releases commonly provide these variants:
 
-After installation, open the Termux:X11 app and run:
+| Variant | Description |
+| --- | --- |
+| **Full** | The largest image, with a broad collection of Kali tools. |
+| **Minimal** | A smaller base image with fewer preinstalled tools. |
+| **Nano** | A compact base image intended for a minimal installation. |
+
+**Current installer status:** `kali-instan.sh` currently selects the **Full** ARM64 rootfs automatically. The Minimal and Nano choices are documented here for reference but are not yet selectable in the current script.
+
+## ✦ Launch Kali and XFCE
+
+After installation, open the Termux:X11 Android app and run:
 
 ```bash
 kali-gui
 ```
 
-Other launch commands:
+Other available commands:
 
 ```bash
-kali       # Kali user shell
-kali -r    # Kali root shell
+kali       # Start a normal Kali user shell
+kali -r    # Start a Kali root shell
+kali-gui   # Start the XFCE desktop through Termux:X11
 ```
-
-## ⚠ Security notes
-
-- Use a unique, strong Kali password. Do not publish passwords, tokens, or private keys.
-- Review installer scripts before running them; this project downloads components from upstream Kali/Termux sources.
-- Only use Kali tools on devices, networks, and systems you own or are explicitly authorized to test.
-- This project is community software and is not an official Kali Linux or Termux release.
 
 ## ✦ Troubleshooting
 
-Check the latest installer output:
+View the most recent installer log entries:
 
 ```bash
 tail -n 60 ~/kali-instan.log
 ```
 
-If the desktop does not open, verify that the Termux:X11 Android app is installed, then retry `kali-gui`.
+If the desktop does not appear:
+
+1. Make sure the Termux:X11 Android app is installed.
+2. Open Termux:X11 before starting the desktop.
+3. Run `kali-gui` again.
+4. Check the installer log for errors.
+
+## ⚠ Security and usage notes
+
+- Choose a strong, unique Kali password when prompted. Never publish passwords, API tokens, or private keys.
+- Review the installer before running it. It downloads components from upstream Kali and Termux-related sources.
+- Use Kali tools only on devices, networks, and systems you own or have explicit permission to test.
+- This project uses a proot-based environment. It is not a native Kali installation, dual boot, or a replacement for a supported Kali device.
+- This is a community project and is not an official release of Kali Linux, NetHunter, or Termux.
+- Results may vary depending on the Android device, Termux version, available storage, and upstream package repositories.
 
 ---
 

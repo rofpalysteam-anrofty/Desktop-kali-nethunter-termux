@@ -1,7 +1,7 @@
 # 🐉 Kali NetHunter • XFCE Desktop for Termux
 
 <p align="center">
-  <img src="assets/kali-red-dragon.gif" alt="Animated crimson cyber dragon" width="720">
+  <img src="assets/kali-red-dragon.svg" alt="Animated crimson cyber dragon" width="720">
 </p>
 
 <p align="center">

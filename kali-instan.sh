@@ -6,12 +6,14 @@
 #  - Uses official Kali NetHunter installer (full image selected automatically)
 #  - Custom username & password (prompted at start)
 #  - Starts with termux-change-repo, then pkg update && pkg upgrade -y
-#  - Inside Kali runs 'apt update' + 'apt upgrade' + XFCE install
+#  - Inside Kali runs 'apt update' + 'apt full-upgrade' + XFCE install
 #  - All proot fixes included:
 #      * bwrap/glycin (black screen, missing panel & menu)
 #      * DNS (browser "server not found")
 #      * Root Terminal Emulator fails to open
 #      * ICE/PulseAudio/compositing, noisy autostart entries
+#      * policy-rc.d + neutralized postgresql maintainer scripts
+#      * auto-switch Kali HTTPS mirror + remove duplicate sources
 #  - Animated installation UI with dancing Tux penguin
 #
 #  Usage:     bash kali-instan.sh
@@ -797,10 +799,61 @@ STUB
 }
 
 task_desktop() {
-    in_kali "apt-get update" || echo "apt update inside Kali: warning"
-    in_kali "DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -o Dpkg::Options::=--force-confold" \
-        || echo "apt upgrade inside Kali: warning"
-    in_kali "DEBIAN_FRONTEND=noninteractive apt-get install -y kali-desktop-xfce dbus-x11" || return 1
+    local url mirror="" f
+
+    # 1. Pastikan DNS di dalam Kali benar
+    rm -f "${CHROOT}/etc/resolv.conf"
+    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "${CHROOT}/etc/resolv.conf"
+
+    # 2. Cegah service gagal/start di proot (policy-rc.d + init + script postgresql)
+    mkdir -p "${CHROOT}/usr/sbin" "${CHROOT}/etc/init.d"
+    printf '#!/bin/sh\nexit 101\n' > "${CHROOT}/usr/sbin/policy-rc.d"
+    chmod 755 "${CHROOT}/usr/sbin/policy-rc.d"
+
+    if [[ -f "${CHROOT}/etc/init.d/postgresql" ]]; then
+        printf '#!/bin/sh\nexit 0\n' > "${CHROOT}/etc/init.d/postgresql"
+        chmod 755 "${CHROOT}/etc/init.d/postgresql"
+    fi
+
+    for f in "${CHROOT}"/var/lib/dpkg/info/postgresql-*.prerm \
+             "${CHROOT}"/var/lib/dpkg/info/postgresql-*.postrm \
+             "${CHROOT}"/var/lib/dpkg/info/postgresql-*.preinst \
+             "${CHROOT}"/var/lib/dpkg/info/postgresql-*.postinst; do
+        [[ -f "$f" ]] || continue
+        printf '#!/bin/sh\nexit 0\n' > "$f"
+        chmod 755 "$f"
+    done
+
+    # 3. Bersihkan sumber repo duplikat & pilih mirror HTTPS yang bisa diakses
+    rm -f "${CHROOT}/etc/apt/sources.list.d/kali.sources" \
+          "${CHROOT}/etc/apt/sources.list.d/kali.list" \
+          "${CHROOT}/etc/apt/sources.list.d/http.kali.org.list" 2>/dev/null || true
+
+    for url in \
+        "https://kali.download/kali" \
+        "https://mirrors.tuna.tsinghua.edu.cn/kali" \
+        "https://mirror.accum.se/kali" \
+        "http://http.kali.org/kali"; do
+        if curl -fsI -m 10 "${url}/dists/kali-rolling/InRelease" >/dev/null 2>&1; then
+            mirror="$url"
+            break
+        fi
+    done
+    [[ -n "$mirror" ]] || mirror="https://mirrors.tuna.tsinghua.edu.cn/kali"
+    echo "Selected Kali mirror: ${mirror}"
+    cat > "${CHROOT}/etc/apt/sources.list" << EOF
+deb ${mirror} kali-rolling main contrib non-free non-free-firmware
+EOF
+
+    # 4. Sembuhkan status dpkg/apt kalau sebelumnya pernah gagal di tengah jalan
+    in_kali "dpkg --configure -a" || true
+    in_kali "DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none apt-get -f install -y --fix-missing -o Dpkg::Options::=--force-confold" || true
+
+    # 5. Update, full-upgrade, lalu install XFCE
+    in_kali "apt-get update" || return 1
+    in_kali "DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none apt-get full-upgrade -y --fix-missing -o Dpkg::Options::=--force-confold" \
+        || echo "apt full-upgrade inside Kali: warning"
+    in_kali "DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none apt-get install -y --fix-missing -o Dpkg::Options::=--force-confold kali-desktop-xfce dbus-x11" || return 1
     in_kali "command -v xfce4-session" || { echo "xfce4-session not found"; return 1; }
     return 0
 }

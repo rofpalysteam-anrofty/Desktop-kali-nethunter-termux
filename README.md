@@ -65,6 +65,15 @@ A look at the Kali environment and desktop setup running through Termux:X11.
       <sub><b>Desktop view 06</b></sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" colspan="2" width="100%">
+      <a href="https://i.postimg.cc/d3fL4PnX/Screenshot-20261225-060757-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/d3fL4PnX/Screenshot-20261225-060757-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 7" width="80%">
+      </a>
+      <br>
+      <sub><b>Desktop view 07</b></sub>
+    </td>
+  </tr>
 </table>
 
 ---

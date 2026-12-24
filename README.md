@@ -1,6 +1,73 @@
-# Kali NetHunter Full for Termux — XFCE Desktop
+<div align="center">
 
-An automated installer for the **Kali NetHunter Full ARM64 root filesystem** on Android devices running Termux. This project is intentionally limited to the Full edition; Minimal and Nano are not supported by this installer.
+# Kali NetHunter Full for Termux
+
+### XFCE Desktop • ARM64 • Termux:X11
+
+An automated setup for running the **Kali NetHunter Full ARM64 root filesystem** on Android through Termux, with an XFCE graphical desktop.
+
+<p>
+  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20ARM64-2ea44f?style=for-the-badge" alt="Platform: Android ARM64">
+  <img src="https://img.shields.io/badge/Desktop-XFCE-4169e1?style=for-the-badge" alt="Desktop: XFCE">
+  <img src="https://img.shields.io/badge/Display-Termux%3AX11-8a2be2?style=for-the-badge" alt="Display: Termux X11">
+</p>
+
+[Installation](#installation) · [Screenshots](#desktop-showcase) · [Troubleshooting](#logs-and-troubleshooting)
+
+</div>
+
+---
+
+## Desktop showcase
+
+A look at the Kali environment and desktop setup running through Termux:X11.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://i.postimg.cc/Ls2GQqq8/Screenshot-20261225-053637-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/Ls2GQqq8/Screenshot-20261225-053637-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 1" width="100%">
+      </a>
+      <sub><b>Desktop view 01</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://i.postimg.cc/s2sbHBBd/Screenshot-20261225-053622-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/s2sbHBBd/Screenshot-20261225-053622-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 2" width="100%">
+      </a>
+      <sub><b>Desktop view 02</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://i.postimg.cc/CxjW4Cx2/Screenshot-20261225-053526-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/CxjW4Cx2/Screenshot-20261225-053526-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 3" width="100%">
+      </a>
+      <sub><b>Desktop view 03</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://i.postimg.cc/bwX7bVpF/Screenshot-20261225-053427-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/bwX7bVpF/Screenshot-20261225-053427-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 4" width="100%">
+      </a>
+      <sub><b>Desktop view 04</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://i.postimg.cc/Njh3TCBR/Screenshot-20261225-053049-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/Njh3TCBR/Screenshot-20261225-053049-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 5" width="100%">
+      </a>
+      <sub><b>Desktop view 05</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://i.postimg.cc/fT04VQn3/Screenshot-20261225-052521-Termux-X11.jpg">
+        <img src="https://i.postimg.cc/fT04VQn3/Screenshot-20261225-052521-Termux-X11.jpg" alt="Kali NetHunter desktop screenshot 6" width="100%">
+      </a>
+      <sub><b>Desktop view 06</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## Features
 
@@ -97,7 +164,7 @@ The installer supports `aarch64` only. If installation fails, review the log bef
 ## Project files
 
 - `kali-instan.sh` — Kali NetHunter Full installer.
-- `README.md` — English installation and usage guide.
+- `README.md` — English installation, usage, and screenshot guide.
 
 ## License
 

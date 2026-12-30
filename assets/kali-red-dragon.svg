@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
-<title id="title">NAGIRYU _the worky</title>
+<title id="title">NAGIRYU</title>
 <desc id="desc">Animated eastern-style serpentine dragon in midnight black and deep blue, with flowing whiskers, antler horns, scales and icy cyan accents.</desc>
 <defs>
 <radialGradient id="night" cx="50%" cy="44%" r="72%"><stop stop-color="#102a49"/><stop offset=".58" stop-color="#071321"/><stop offset="1" stop-color="#03070d"/></radialGradient>
@@ -27,9 +27,13 @@
 <path d="M1000 390 C900 470 810 455 765 385 C715 305 795 225 710 185 C625 145 560 220 590 290 C625 375 520 425 425 370 C330 315 375 220 455 205 C525 192 545 245 505 280" fill="none" stroke="url(#body)" stroke-width="66" stroke-linecap="round"/>
 <path d="M1000 390 C900 470 810 455 765 385 C715 305 795 225 710 185 C625 145 560 220 590 290 C625 375 520 425 425 370 C330 315 375 220 455 205 C525 192 545 245 505 280" fill="none" stroke="url(#scales)" stroke-width="59" stroke-linecap="round"/>
 <path d="M965 412 C875 472 810 435 790 389 C760 325 816 254 742 205 C675 162 608 211 614 272 C622 335 548 395 450 355" fill="none" stroke="url(#belly)" stroke-width="12" stroke-linecap="round" stroke-dasharray="18 10" opacity=".72"/>
-<!-- Tail fins -->
-<path d="M984 398 Q1065 350 1100 290 Q1093 374 1048 425 Q1105 425 1140 390 Q1115 465 1020 458Z" fill="#071a2d" stroke="#347eaa" stroke-width="3"/>
-<path d="M1000 402 Q1065 390 1110 335 M1010 421 Q1070 427 1110 407" fill="none" stroke="#6cc9e8" stroke-opacity=".55" stroke-width="3"/>
+<!-- Tail fan: a slow, deliberate swish that curls back toward the body -->
+<g id="tail-swish">
+  <animateTransform attributeName="transform" type="rotate" values="-8 1000 390; 13 1000 390; -5 1000 390; -8 1000 390" dur="3.8s" repeatCount="indefinite"/>
+  <path d="M984 398 Q1065 350 1100 290 Q1093 374 1048 425 Q1105 425 1140 390 Q1115 465 1020 458Z" fill="#071a2d" stroke="#347eaa" stroke-width="3"/>
+  <path d="M1000 402 Q1065 390 1110 335 M1010 421 Q1070 427 1110 407" fill="none" stroke="#6cc9e8" stroke-opacity=".65" stroke-width="3"/>
+  <path d="M1035 402 Q1084 385 1112 350" fill="none" stroke="#a5eaff" stroke-opacity=".7" stroke-width="2"/>
+</g>
 <!-- Dragon neck, mane and head -->
 <path d="M455 205 C465 145 520 112 585 122 C637 130 671 170 657 210 C647 246 606 264 564 252 L515 282 C498 264 478 238 455 205Z" fill="url(#body)" stroke="#3d8db7" stroke-width="5"/>
 <path d="M484 204 Q530 245 590 235 Q626 228 645 198" fill="none" stroke="url(#belly)" stroke-width="13" stroke-linecap="round" opacity=".75"/>
@@ -41,11 +45,14 @@
 <path d="M590 174 Q650 151 694 180 Q716 195 704 216 Q672 235 622 220 L590 207Z" fill="url(#body)" stroke="#5aa9cc" stroke-width="4"/>
 <path d="M654 209 Q682 224 709 212 Q701 242 670 249 Q649 241 642 226Z" fill="#071522" stroke="#347fa7" stroke-width="3"/>
 <path d="M681 198 L692 194" stroke="#a4efff" stroke-width="5" stroke-linecap="round"/>
-<!-- Narrow glowing dragon eye -->
-<path d="M605 170 Q628 153 650 169 Q631 187 608 181Z" fill="#02070d" stroke="#6bcce9" stroke-width="2"/>
-<path d="M615 173 Q628 164 641 171 Q630 181 615 176Z" fill="#7be8ff" filter="url(#glow)"/>
-<ellipse cx="630" cy="173" rx="2.4" ry="8" fill="#06101a"/>
-<path d="M600 163 Q626 143 653 160" fill="none" stroke="#80dff7" stroke-width="5" stroke-linecap="round"/>
+<!-- Expressive dragon eye: layered amber iris, vertical slit pupil and heavy brow -->
+<path d="M601 171 Q625 145 653 164 Q635 190 608 181Z" fill="#02070d" stroke="#7dcce8" stroke-width="3"/>
+<path d="M608 171 Q628 153 647 166 Q631 183 611 179Z" fill="#d69b42" stroke="#ffe1a0" stroke-width="1.5"/>
+<path d="M625 160 Q634 164 637 173 Q633 180 626 181 Q620 173 625 160Z" fill="#f6d77b"/>
+<ellipse cx="630" cy="171" rx="3.2" ry="10" fill="#07101b"/>
+<circle cx="635" cy="165" r="2.5" fill="#fff4cf"/>
+<path d="M595 164 Q625 139 657 157 Q641 153 624 160 Q609 165 600 173Z" fill="#071525" stroke="#5da9ce" stroke-width="2"/>
+<path d="M602 181 Q626 192 649 178" fill="none" stroke="#4b9dc2" stroke-width="2" opacity=".8"/>
 <!-- Long whiskers and fangs -->
 <path d="M678 218 C735 235 750 270 727 297 C714 310 699 306 695 296 M670 225 C730 220 770 237 786 264" fill="none" stroke="#69c7e6" stroke-width="4" stroke-linecap="round"/>
 <path d="M680 231 L687 246 L694 231 M700 228 L706 240" fill="#d5f7ff" stroke="#70c9e7" stroke-width="1"/>
@@ -56,6 +63,6 @@
 </g>
 <ellipse cx="620" cy="285" rx="330" ry="205" fill="none" stroke="#2c80ac" stroke-width="1.5" stroke-dasharray="3 16" opacity=".32"><animateTransform attributeName="transform" type="rotate" from="0 620 285" to="360 620 285" dur="70s" repeatCount="indefinite"/></ellipse>
 <path d="M250 492 H950" stroke="url(#glint)" stroke-width="2"/>
-<text x="600" y="510" text-anchor="middle" fill="#a8eaff" font-family="monospace" font-size="21" letter-spacing="7">NAGIRYU _the worky</text>
-<text x="600" y="535" text-anchor="middle" fill="#4f91b8" font-family="monospace" font-size="10" letter-spacing="4">BLACKBLUE • SERPENTINE FLIGHT • XFCE</text>
+<text x="600" y="510" text-anchor="middle" fill="#a8eaff" font-family="monospace" font-size="21" letter-spacing="7">NAGIRYU</text>
+<text x="600" y="535" text-anchor="middle" fill="#4f91b8" font-family="monospace" font-size="10" letter-spacing="4">MIDNIGHT SERPENT • TAIL SWAY • XFCE</text>
 </svg>

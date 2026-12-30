@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
-<title id="title">Kali NetHunter — Azure Night Dragon</title>
+<title id="title">NAGIRYU _the worky</title>
 <desc id="desc">Animated eastern-style serpentine dragon in midnight black and deep blue, with flowing whiskers, antler horns, scales and icy cyan accents.</desc>
 <defs>
 <radialGradient id="night" cx="50%" cy="44%" r="72%"><stop stop-color="#102a49"/><stop offset=".58" stop-color="#071321"/><stop offset="1" stop-color="#03070d"/></radialGradient>
@@ -20,6 +20,8 @@
 <circle cx="930" cy="430" r="2"><animate attributeName="opacity" values=".8;.1;.8" dur="2.7s" repeatCount="indefinite"/></circle>
 <circle cx="250" cy="380" r="2"><animate attributeName="cy" values="380;350;380" dur="3.4s" repeatCount="indefinite"/></circle>
 </g>
+<g id="nagiryu-flight">
+<animateTransform attributeName="transform" type="translate" values="-16 8; 12 -10; 30 -5; 12 8; -16 8" dur="7s" repeatCount="indefinite"/>
 <!-- Long coiling serpent body -->
 <path d="M1000 390 C900 470 810 455 765 385 C715 305 795 225 710 185 C625 145 560 220 590 290 C625 375 520 425 425 370 C330 315 375 220 455 205 C525 192 545 245 505 280" fill="none" stroke="#020811" stroke-width="78" stroke-linecap="round"/>
 <path d="M1000 390 C900 470 810 455 765 385 C715 305 795 225 710 185 C625 145 560 220 590 290 C625 375 520 425 425 370 C330 315 375 220 455 205 C525 192 545 245 505 280" fill="none" stroke="url(#body)" stroke-width="66" stroke-linecap="round"/>
@@ -51,8 +53,9 @@
 <path d="M596 219 Q580 270 563 300" fill="none" stroke="#77d7f0" stroke-width="3"/>
 <!-- Dorsal spines -->
 <path d="M760 348 l-12 -29 26 15 M807 408 l-3 -34 23 25 M850 430 l7 -34 17 30 M895 425 l15 -31 10 34 M930 410 l22 -27 2 32" fill="#173e5e" stroke="#64b9d9" stroke-width="2"/>
+</g>
 <ellipse cx="620" cy="285" rx="330" ry="205" fill="none" stroke="#2c80ac" stroke-width="1.5" stroke-dasharray="3 16" opacity=".32"><animateTransform attributeName="transform" type="rotate" from="0 620 285" to="360 620 285" dur="70s" repeatCount="indefinite"/></ellipse>
 <path d="M250 492 H950" stroke="url(#glint)" stroke-width="2"/>
-<text x="600" y="510" text-anchor="middle" fill="#a8eaff" font-family="monospace" font-size="21" letter-spacing="7">KALI NETHUNTER / AZURE DRAGON</text>
-<text x="600" y="535" text-anchor="middle" fill="#4f91b8" font-family="monospace" font-size="10" letter-spacing="4">MIDNIGHT • ARM64 • XFCE</text>
+<text x="600" y="510" text-anchor="middle" fill="#a8eaff" font-family="monospace" font-size="21" letter-spacing="7">NAGIRYU _the worky</text>
+<text x="600" y="535" text-anchor="middle" fill="#4f91b8" font-family="monospace" font-size="10" letter-spacing="4">BLACKBLUE • SERPENTINE FLIGHT • XFCE</text>
 </svg>

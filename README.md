@@ -19,6 +19,16 @@ A modular Bash installer for deploying the **Kali NetHunter Full ARM64 root file
 
 ---
 
+## Project mascot — Azure Night Dragon
+
+<div align="center">
+  <img src="./assets/kali-red-dragon.svg" alt="Animated midnight-blue serpentine eastern dragon mascot" width="92%">
+  <br>
+  <sub>A custom animated dragon in deep black, midnight blue and icy cyan.</sub>
+</div>
+
+---
+
 ## Desktop showcase
 
 A look at the Kali environment and desktop setup running through Termux:X11.

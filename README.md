@@ -401,3 +401,110 @@ Do not delete `$HOME/kali-arm64` unless you intend to remove the installed Kali 
 ## License
 
 The repository includes a `LICENSE` file. Review that file for the applicable license terms.
+
+---
+
+## Detailed architecture and execution flow
+
+This section explains how the modules cooperate from the first command until the desktop is shut down. It describes the current implementation; it is not a promise that every optional component is available on every Android build.
+
+### A. Startup and module loading
+
+When `kali-instan.sh` starts, it establishes three main locations:
+
+- `$HOME/kali-arm64` — the Kali root filesystem directory.
+- `$HOME/.kali-instan` — installer state, helper scripts and runtime coordination files.
+- `$HOME/kali-instan.log` — task output and diagnostic log.
+
+The main script resolves its own directory and sources `ui.sh` and `tasks.sh` from that same directory. This is why the three files must remain together. The UI module initializes terminal color and animation support; the task module supplies the functions called by the installer.
+
+The main script then selects its execution path. The help option prints usage information, the demo option runs the visual demonstration, and the normal path coordinates the installation stages. The demo is a UI demonstration only: it does not download or install Kali.
+
+### B. Installation stages in practical order
+
+1. **Environment validation:** checks whether the script is running in the expected Termux environment and whether the device architecture is supported.
+2. **Termux preparation:** refreshes package metadata, upgrades installed Termux packages, requests storage access where available, obtains a wake lock, and installs required download, archive, proot and desktop-support packages.
+3. **Rootfs acquisition:** downloads the Full ARM64 image using retry-capable download logic. The progress UI reports transferred size and, when the server provides a content length, percentage, speed and estimated remaining time.
+4. **Image verification:** obtains the checksum list and compares SHA-256 when the matching image entry is present. If a matching entry cannot be obtained, the current script skips this comparison; therefore this is conditional verification, not an unconditional guarantee.
+5. **Rootfs installation:** runs the official NetHunter installer path and has a direct archive extraction fallback if the expected rootfs directory is not produced.
+6. **Kali account and launchers:** prepares the regular user, root access launcher, shell environment, DNS configuration and the Termux commands used to enter Kali.
+7. **Proot compatibility:** applies workarounds for selected programs and service scripts that expect a conventional Linux host. These changes improve compatibility but do not provide Android root privileges.
+8. **Desktop and applications:** installs/configures XFCE and supporting tools, Termux:X11 startup, audio components, Firefox launch wrappers and desktop shortcuts.
+9. **Storage and integration:** prepares internal-storage and available SD-card access, the Code OSS hand-off and the local terminal bridge.
+10. **Utilities and finishing:** creates the web-serving and post-install menu commands, writes final configuration and removes temporary installation artifacts.
+11. **Completion and cleanup:** releases the wake lock and prints the available commands. If a mandatory task fails, the UI displays the last log message and a best-effort diagnosis.
+
+Some optional package operations are allowed to fail with a warning. A completed installer run therefore does not mean every optional package, GPU feature, audio device or external storage path was successfully activated.
+
+### C. How the desktop session works
+
+The graphical environment is split across Android and the Kali userspace:
+
+- **Termux** provides the Android-side shell, package manager, process environment and helper services.
+- **Termux:X11** provides the X server/display endpoint on Android.
+- **proot** runs the Kali userspace filesystem and translates filesystem/process behavior without installing a kernel-level chroot.
+- **XFCE** provides the panel, window manager, desktop and settings inside Kali.
+- **D-Bus** is started for the XFCE session so desktop components can communicate.
+- **PulseAudio** is started on the Termux side and configured for the Kali-side audio clients.
+
+The normal GUI command starts the configured display/session. The GPU option attempts to use VirGL; it is an optional path and depends on the Android GPU, driver, renderer package and Termux:X11 compatibility. If the GUI does not appear, check the Termux:X11 Android app, the session log and Android background-process restrictions first.
+
+### D. How the integration bridges work
+
+**Code OSS hand-off:** the desktop shortcut writes a request for the Termux-side watcher. The watcher then invokes the Termux editor command. This arrangement is used because the editor package and its Android-side dependencies belong to the Termux environment, not necessarily to the Kali rootfs.
+
+**Terminal hand-off:** a Termux shell is exposed locally through a Unix-domain socket. The Kali desktop shortcut uses `socat` to connect to that socket. The socket is configured with owner-only permissions, and the bridge requires the Termux-side process to remain alive.
+
+**Storage access:** Android shared storage is first exposed to Termux through Android's storage permission mechanism. The installer then makes the available paths visible from Kali and adds desktop bookmarks/shortcuts. Android scoped-storage rules still apply; this does not bypass Android permission controls.
+
+### E. What the thermal profiles actually do
+
+The menu offers `powersave`, `balanced` and `performance` profile labels. In the current implementation, Firefox launcher wrappers use the selected profile to choose a CPU-affinity mask where supported. If `taskset` or Android's process policy rejects CPU pinning, the wrapper falls back to starting Firefox without that affinity setting.
+
+This is **not** a guaranteed system-wide CPU governor or temperature controller. Android may prevent an unprivileged Termux process from changing kernel CPU-frequency policy. Do not interpret the profile name as proof that the phone's hardware governor was changed.
+
+### F. Logs, recovery and repeat runs
+
+The main log is `$HOME/kali-instan.log`. When a mandatory task fails, the UI prints a short excerpt and checks for common patterns such as missing packages, DNS failures, interrupted dpkg operations, insufficient storage and PostgreSQL maintainer-script errors.
+
+Useful checks:
+
+```bash
+# Read recent installer output
+tail -n 80 "$HOME/kali-instan.log"
+
+# Confirm the CPU architecture
+uname -m
+
+# Check free space
+df -h "$HOME"
+
+# Enter Kali as the regular user
+kali
+
+# Enter Kali as root, then repair an interrupted package transaction
+kali -r
+dpkg --configure -a
+apt-get -f install -y
+```
+
+The installer is designed to reuse its existing installation directory and state. Before retrying after a failure, inspect the log and correct the underlying problem. Do not delete the rootfs directory unless you intentionally want to remove the Kali installation. Back up important files before any reinstall or cleanup.
+
+---
+
+## Device test report
+
+The project owner reports that the installer was tested on the following device and that it worked normally in that test:
+
+| Device | Reported configuration |
+|---|---|
+| Samsung Galaxy A07 | 4 GB RAM |
+| Internal storage | 64 GB |
+| Reported result | Reported by the project owner as working normally |
+
+**Test-report scope:** this is a device test report supplied by the project owner. It is not an independently reproduced laboratory result, and it does not guarantee identical behavior on every Galaxy A07 firmware version or on other Android devices. The actual result can vary with available free storage, Android version, Termux build, Termux:X11 version, network reliability, thermal conditions and background-app restrictions.
+
+The Full rootfs and optional development packages can consume substantial storage. A phone with 64 GB of internal storage must still have enough *free* space before installation; total storage capacity is not the same as available storage. Keep several gigabytes free for Android, Termux, downloads, extracted files, package caches and updates. The installer itself recommends around 12 GB free for a fresh Full rootfs setup, and optional packages may require more.
+
+With 4 GB RAM, avoid opening many heavy desktop applications simultaneously. Close unused Android apps, keep the phone cool, and allow Termux and Termux:X11 to run without aggressive battery restrictions during installation and desktop use. These are practical operating recommendations, not a guarantee of performance.
+

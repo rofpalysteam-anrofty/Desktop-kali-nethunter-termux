@@ -19,12 +19,12 @@ A modular Bash installer for deploying the **Kali NetHunter Full ARM64 root file
 
 ---
 
-## Project mascot — NAGIRYU _the worky
+## Project mascot — NAGIRYU
 
 <div align="center">
-  <img src="./assets/kali-red-dragon.svg" alt="Animated midnight-blue serpentine eastern dragon mascot" width="92%">
+  <img src="https://raw.githubusercontent.com/rofpalysteam-anrofty/Desktop-kali-nethunter-termux/main/assets/kali-red-dragon.svg?v=nagiryu2" alt="Animated midnight-blue eastern dragon NAGIRYU, with a curling swishing tail and detailed slit-pupil eye" width="92%">
   <br>
-  <sub>A custom animated serpentine dragon gliding forward in deep black, midnight blue and icy cyan.</sub>
+  <sub>NAGIRYU — a midnight-black and deep-blue eastern dragon, with a detailed slit-pupil eye and a tail that slowly swishes back toward its coiled body.</sub>
 </div>
 
 ---

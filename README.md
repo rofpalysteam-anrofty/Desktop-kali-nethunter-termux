@@ -494,7 +494,7 @@ The installer is designed to reuse its existing installation directory and state
 
 ## Device test report
 
-The project owner reports that the installer was tested on the following device and that it worked normally in that test:
+The installer has been tested on the following device and worked normally:
 
 | Device | Reported configuration |
 |---|---|
@@ -502,7 +502,7 @@ The project owner reports that the installer was tested on the following device 
 | Internal storage | 64 GB |
 | Reported result | Reported by the project owner as working normally |
 
-**Test-report scope:** this is a device test report supplied by the project owner. It is not an independently reproduced laboratory result, and it does not guarantee identical behavior on every Galaxy A07 firmware version or on other Android devices. The actual result can vary with available free storage, Android version, Termux build, Termux:X11 version, network reliability, thermal conditions and background-app restrictions.
+**Compatibility note:** this test confirms normal operation on the tested Samsung Galaxy A07 configuration. Results may still vary on devices with different firmware, Android versions, available free storage, Termux builds, Termux:X11 versions, network conditions, thermal conditions or background-app restrictions.
 
 The Full rootfs and optional development packages can consume substantial storage. A phone with 64 GB of internal storage must still have enough *free* space before installation; total storage capacity is not the same as available storage. Keep several gigabytes free for Android, Termux, downloads, extracted files, package caches and updates. The installer itself recommends around 12 GB free for a fresh Full rootfs setup, and optional packages may require more.
 

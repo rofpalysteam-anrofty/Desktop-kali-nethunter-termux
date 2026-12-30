@@ -2,17 +2,18 @@
 
 # Kali NetHunter Full for Termux
 
-### XFCE Desktop • ARM64 • Termux:X11
+### Modular ARM64 Installer · XFCE Desktop · Termux:X11
 
-An automated setup for running the **Kali NetHunter Full ARM64 root filesystem** on Android through Termux, with an XFCE graphical desktop.
+A modular Bash installer for deploying the **Kali NetHunter Full ARM64 root filesystem** on Android through Termux, then configuring an XFCE desktop, audio, storage access, browser launchers, and optional development tools.
 
 <p>
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20ARM64-2ea44f?style=for-the-badge" alt="Platform: Android ARM64">
   <img src="https://img.shields.io/badge/Desktop-XFCE-4169e1?style=for-the-badge" alt="Desktop: XFCE">
   <img src="https://img.shields.io/badge/Display-Termux%3AX11-8a2be2?style=for-the-badge" alt="Display: Termux X11">
+  <img src="https://img.shields.io/badge/Shell-Bash-4EAA25?style=for-the-badge" alt="Shell: Bash">
 </p>
 
-[Installation](#installation) · [Screenshots](#desktop-showcase) · [Troubleshooting](#logs-and-troubleshooting)
+[Features](#feature-overview) · [Installation](#installation) · [Commands](#command-reference) · [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -76,105 +77,327 @@ A look at the Kali environment and desktop setup running through Termux:X11.
   </tr>
 </table>
 
+
 ---
 
-## Features
+## Project structure
 
-- Installs the official Kali NetHunter **Full** ARM64 root filesystem.
-- Prepares Termux packages and downloads the required Kali image.
-- Verifies the downloaded image with SHA-256 when a matching entry is available in Kali's checksum file.
-- Creates the `kali` command for a regular user and `kali-gui` for the XFCE desktop.
-- Configures the Kali user, password, DNS, and common proot compatibility fixes.
-- Provides animated terminal progress when run interactively.
-- Writes an installation log to `$HOME/kali-instan.log`.
+The installer is split into three Bash modules. **Keep all three files together in the same directory** because the main script loads the other two using paths relative to itself.
+
+```text
+Desktop-kali-nethunter-termux/
+└── kali nethunter.sh/
+    ├── kali-instan.sh   # Main installer and 11-step workflow
+    ├── tasks.sh         # Installation tasks, system setup and launchers
+    └── ui.sh            # Terminal interface, animation and progress display
+```
+
+### Module responsibilities
+
+| File | Responsibility |
+|---|---|
+| `kali-instan.sh` | Defines installation paths and defaults, loads the modules, coordinates the 11 installation stages, detects storage, handles signals and prints the final command guide. |
+| `tasks.sh` | Implements account setup, Termux package preparation, image verification and extraction, Kali configuration, XFCE setup, audio, browsers, storage bridges, utilities and the post-install menu. |
+| `ui.sh` | Provides terminal colors, animations, progress bars, download status, task execution, log excerpts and automatic error diagnosis. |
+
+---
+
+## Feature overview
+
+The following descriptions are based on the functions and commands present in the three project files.
+
+### 1. Kali NetHunter Full installation
+
+- Targets Android devices using the **ARM64 / aarch64** architecture.
+- Uses the Kali NetHunter Full ARM64 root filesystem image.
+- Checks available storage and recommends approximately **12 GB of free space** before a fresh installation.
+- Requests Termux storage access when the storage setup command is available.
+- Acquires a Termux wake lock during installation to reduce interruptions while the process is running.
+- Downloads the image with retry and resume support.
+- Downloads Kali's `SHA256SUMS` file and compares the image hash when a matching checksum entry is available.
+- Invokes the official NetHunter installer and includes a direct rootfs extraction fallback if the expected rootfs was not created.
+- Removes temporary image and checksum files during the finishing stage.
+
+**Checksum behavior:** verification is skipped if the checksum file cannot be downloaded or does not contain an entry matching the expected image filename. A reported checksum mismatch causes the downloaded image to be deleted and the task to fail.
+
+### 2. Account, shell and proot environment
+
+- Prompts for a Linux username and password, with username validation and lowercase normalization.
+- Stores the selected username in the installer state directory so later runs can reuse it.
+- Creates or renames the regular Kali user when required, and configures its home directory and group membership.
+- Provides a normal-user launcher and a root-shell option.
+- Writes public DNS resolver entries for the Kali environment.
+- Binds available Android internal storage, external SD-card paths, Termux binaries and installer state into the Kali proot environment.
+- Clears inherited `LD_PRELOAD` and starts a controlled environment for the Kali shell.
+
+The installer uses **proot**. It does not root Android and does not turn the Kali environment into a privileged Android chroot.
+
+### 3. Termux preparation
+
+The Termux preparation stage updates and upgrades packages, then attempts to install the supporting components used by the project:
+
+- `wget`, `curl`, `proot`, `tar`, `axel` and `xz-utils`
+- X11 repository and `termux-x11-nightly`
+- `pulseaudio` and `socat`
+- `virglrenderer-android` (optional acceleration dependency)
+- `code-oss`, with a TUR repository fallback attempt
+
+Some optional packages are treated as warnings rather than hard failures. Their availability depends on the Termux repositories and device environment.
+
+### 4. XFCE desktop and Termux:X11
+
+- Installs `kali-desktop-xfce`, D-Bus support, XFCE terminal tools, Thunar, GVFS and supporting utilities.
+- Starts Termux:X11 on display `:0` and launches its Android activity.
+- Starts the XFCE session through `dbus-launch`.
+- Creates a GUI stop option and a separate Termux-side shutdown command.
+- Includes an optional VirGL launch mode through `kali-gui --gpu`.
+- Disables XFCE compositing in the generated user configuration to reduce rendering problems in the proot environment.
+- Adds a compatibility `bwrap` wrapper intended to work around applications that expect Bubblewrap sandbox options.
+
+VirGL acceleration and desktop compatibility depend on the Android device, GPU driver, Termux:X11 version and installed packages. The presence of the option does not guarantee hardware acceleration on every device.
+
+### 5. Audio and volume tools
+
+- Starts PulseAudio in Termux and configures a loopback TCP audio endpoint for the Kali environment.
+- Attempts to load an Android-compatible PulseAudio sink.
+- Sets the first available sink as the default when one is detected.
+- Installs audio utilities and creates a `kali-audio` command.
+- Provides an audio test tone and an audio information mode.
+- Adds a PulseAudio Volume Control desktop entry.
+
+### 6. Two Firefox launch profiles
+
+The setup attempts to provide two separate Firefox launch paths:
+
+- **Firefox Kali ESR** — uses the Firefox ESR executable and a dedicated profile directory.
+- **Firefox Standard Clean** — uses the standard Firefox package or an ARM64 Mozilla tarball fallback, with a separate profile directory.
+
+The generated launch wrappers set proot-compatible Firefox environment options and attempt CPU affinity according to the selected thermal profile. If Android rejects CPU pinning, the wrapper falls back to launching Firefox without it. Firefox package availability can vary.
+
+### 7. Internal storage and SD card integration
+
+- Detects Android shared storage and checks for an external SD-card path.
+- Makes available storage paths visible inside the Kali environment when Android permissions allow it.
+- Creates mount points for internal storage and external SD card access.
+- Adds Thunar bookmarks for internal storage and SD card locations.
+- Creates XFCE desktop shortcuts for the storage locations.
+
+External SD-card detection depends on Android's storage permissions and the path exposed by the device. The SD-card shortcut is not guaranteed to appear when Android does not expose a usable path.
+
+### 8. Termux-to-desktop integrations
+
+**Code OSS bridge**
+
+- Installs or detects the Termux-side Code OSS command.
+- Creates a watcher that receives start and stop requests through the installer state directory.
+- Adds a desktop shortcut that requests Code OSS to open from Termux.
+
+**Terminal Termux bridge**
+
+- Starts a Termux interactive shell behind a local Unix socket.
+- Creates a Kali desktop terminal shortcut that connects to that socket through `socat`.
+- Configures the socket with owner-only permissions (`0600`).
+
+These bridges depend on the Termux processes remaining alive while the XFCE desktop is running.
+
+### 9. Kali Off and process cleanup
+
+- Creates a Termux-side `kali-off` command.
+- Adds a Kali desktop shortcut that signals the Termux-side watcher.
+- Attempts to stop XFCE, D-Bus, Termux:X11, VirGL, PulseAudio, the proot process, the Code OSS watcher and the shell bridge.
+- Releases the Termux wake lock and removes stale X11 socket files.
+
+**Important:** the Termux-side shutdown routine contains a delayed force-stop of the Termux application. Running `kali-off` can therefore close Termux itself, not just the Kali desktop. Save your work first.
+
+### 10. kali-serve: local web server and Cloudflare Tunnel
+
+The generated `kali-serve` utility:
+
+1. Accepts a directory path (or uses the current directory).
+2. Chooses an available local port.
+3. Starts a Python HTTP server, or PHP's built-in server if Python is unavailable.
+4. Starts a Cloudflare Quick Tunnel using `cloudflared`.
+5. Reads the temporary `trycloudflare.com` URL from the tunnel log.
+6. Prints a clickable URL and attempts to open it in a browser.
+7. Stops the local server and tunnel when interrupted.
+
+This feature exposes the selected directory through a public tunnel. **Do not run it in a directory containing private files, credentials, backups or other content you do not intend to make publicly reachable.** The script does not configure an authentication layer for the shared URL.
+
+### 11. kali-box: post-install control menu
+
+The generated `kali-box` menu includes:
+
+| Menu item | What it does |
+|---|---|
+| Coding Pack | Installs build tools, Git, Node.js/npm, Go, Rust/Cargo and Python pip; attempts to install VS Code if a supported editor is not already present. |
+| Themes & Fonts | Installs Arc theme, Papirus icons, JetBrains Mono, Zsh and related command-line tools; attempts to select the dark theme and icon theme in XFCE. |
+| Cyber Tools | Installs the Kali `kali-tools-top10` metapackage. |
+| Thermal Profile | Selects `powersave`, `balanced` or `performance`; Firefox wrappers use the profile to choose a CPU affinity where supported. |
+| System Update | Runs Kali package index update and full upgrade. |
+| Kali Off | Requests desktop and Termux service shutdown. |
+
+The optional packages can be large and may require additional storage and download time.
+
+### 12. Terminal interface and diagnostics
+
+The `ui.sh` module provides:
+
+- 256-color terminal styling and adaptive terminal width.
+- Matrix-style intro animation, Tux animation and animated text logo.
+- Rainbow text, confetti, typewriter output and animated progress bars.
+- Download progress with size, speed and estimated time when the server reports a content length.
+- A task runner that records task output in the installer log.
+- A background directory-size watcher during rootfs extraction.
+- A non-animated output mode when no interactive terminal is available.
+- Automatic diagnosis for common package, DNS, dpkg, storage and PostgreSQL-related errors.
+- Cleanup handlers for the cursor, background task and extraction watcher.
+
+---
 
 ## Requirements
 
-- An Android device with an **ARM64 / aarch64** processor.
-- Termux installed from a trusted, maintained distribution source.
-- A stable internet connection.
-- At least **12 GB of free storage** is recommended.
-- The Termux:X11 Android application for the graphical desktop.
-- Keep Termux open during installation. If Android stops background tasks, set Termux battery usage to unrestricted.
+- Android device with an **ARM64 / aarch64** CPU.
+- A maintained Termux installation.
+- Internet connection.
+- Approximately **12 GB or more free storage** for a fresh Full rootfs installation; more space may be needed for optional packages and updates.
+- Termux:X11 Android application for the graphical desktop.
+- Android storage permission if you want to access shared storage.
+- Keep Termux running during installation and desktop use. Battery restrictions or Android background-process limits may interrupt services.
+
+The installer is designed for ARM64. It is not intended for 32-bit ARM or x86 devices.
 
 ## Installation
 
-Open Termux and run:
+Clone the repository if it is not already present:
 
 ```bash
-curl -fL -o kali-instan.sh https://raw.githubusercontent.com/rofpalysteam-anrofty/Desktop-kali-nethunter-termux/main/kali-instan.sh
+pkg update
+pkg install git
+git clone https://github.com/rofpalysteam-anrofty/Desktop-kali-nethunter-termux.git
+```
+
+Enter the module directory. The directory name contains spaces, so keep the quotation marks:
+
+```bash
+cd "Desktop-kali-nethunter-termux/kali nethunter.sh"
 chmod +x kali-instan.sh
 bash kali-instan.sh
 ```
 
-The script installs **Kali NetHunter Full only**. It does not offer Minimal or Nano choices.
+If the repository is already cloned, run the `cd` command from the directory containing `Desktop-kali-nethunter-termux`.
 
-## Kali account
+The main script loads `ui.sh` and `tasks.sh` from the same directory. Do not move only `kali-instan.sh` elsewhere.
 
-Follow the prompts to choose a Linux username and password. The default username is `kyto`. The script's built-in default password is `123456`, which is weak; choose a strong password during setup. You can change it later inside Kali:
+### Optional modes
 
-```bash
-passwd
-```
-
-Never reuse a password from another account.
-
-## Starting Kali
-
-Start a regular Kali shell:
+Run a UI demonstration without installing Kali:
 
 ```bash
-kali
+bash kali-instan.sh --demo
 ```
 
-Start a root shell:
+Show the short script header/help text:
 
 ```bash
-kali -r
+bash kali-instan.sh --help
 ```
 
-Start the XFCE desktop:
+---
 
-1. Install and open the Termux:X11 Android application.
-2. In Termux, run:
+## Command reference
 
-```bash
-kali-gui
-```
+| Command | Function |
+|---|---|
+| `kali` | Open a regular Kali shell. |
+| `kali -r` | Open a root shell inside the Kali proot environment. |
+| `kali-gui` | Start XFCE through Termux:X11. |
+| `kali-gui --gpu` | Attempt to start XFCE with VirGL. |
+| `kali-gui --stop` | Stop the GUI using the configured shutdown command. |
+| `kali-off` | Stop desktop-related processes and request Termux shutdown. |
+| `kali-audio --test` | Play a generated test tone. |
+| `kali-audio --info` | Show PulseAudio information and available sinks. |
+| `kali-serve [directory]` | Serve a directory locally and create a Cloudflare Quick Tunnel. |
+| `kali-box` | Open the post-install menu for coding tools, themes, cyber tools, thermal profile and updates. |
 
-The desktop session uses display `:0`. If the desktop does not appear, check that Termux:X11 is installed and that Android has not restricted Termux or Termux:X11 in the background.
+---
 
-## Logs and troubleshooting
+## Account and password security
 
-View the last 40 lines of the installation log:
+The default username is `kyto`. If no password is entered at the interactive prompt, the script uses the built-in default password **`123456`**. This password is weak.
+
+- Choose a unique, strong password during setup.
+- Change the password later from inside Kali with `passwd`.
+- Never reuse a password from another account.
+- Do not publish your password or put it into a public issue or log.
+
+The script stores its state in `$HOME/.kali-instan` and writes its installation log to `$HOME/kali-instan.log`.
+
+---
+
+## Troubleshooting
+
+### Inspect the installation log
 
 ```bash
 tail -n 40 "$HOME/kali-instan.log"
 ```
 
-Check the device architecture:
+### Check the architecture
 
 ```bash
 uname -m
 ```
 
-The installer supports `aarch64` only. If installation fails, review the log before retrying. An interrupted rootfs extraction may leave an incomplete `$HOME/kali-arm64` directory. Back up any files you need before removing an incomplete installation directory.
+The expected output is `aarch64`.
 
-## Important notes
+### Check storage permission
 
-- This project uses Kali's published NetHunter Full rootfs image. It is not an official Kali Linux or Termux project.
-- This installer is **Full edition only**. Minimal and Nano are deliberately excluded.
-- Review the script before running it and understand the commands it executes with your Termux permissions.
-- Android root access is not provided or required; Kali runs in a proot environment.
-- Tools requiring kernel-level features, privileged networking, USB access, or a rooted Android environment may not work in proot.
-- Image filenames, package availability, and installation requirements may change upstream.
-- Use security tools only on systems and networks you own or are explicitly authorized to test.
+```bash
+ls -ld /sdcard "$HOME/storage"
+df -h "$HOME"
+```
+
+Grant Termux shared-storage permission from Android if `/sdcard` is not readable.
+
+### Repair an interrupted Kali package configuration
+
+If the Kali package manager was interrupted, enter the root shell and run:
+
+```bash
+kali -r
+dpkg --configure -a
+apt-get -f install -y
+```
+
+### XFCE does not appear
+
+- Confirm that the Termux:X11 Android application is installed.
+- Open Termux:X11 and then run `kali-gui` in Termux.
+- Check that Android battery restrictions are not stopping Termux or Termux:X11.
+- Review the installer log for failed package installation or rootfs setup.
+
+Do not delete `$HOME/kali-arm64` unless you intend to remove the installed Kali environment. Back up important files before attempting a clean reinstall.
+
+---
+
+## Security and compatibility notes
+
+- This repository is an independent community project and is not an official Kali Linux, NetHunter or Termux release.
+- The environment runs through proot; Android root access is neither installed nor granted by this script.
+- The compatibility `bwrap` wrapper bypasses selected Bubblewrap options, and Firefox launchers include no-sandbox settings. This reduces sandbox isolation. Avoid running untrusted desktop applications or files.
+- `kali-serve` creates a publicly reachable Cloudflare tunnel for the selected directory. Use it only for content you are comfortable exposing.
+- `kali-off` can force-stop Termux after attempting cleanup. Save files and stop important tasks first.
+- VirGL, audio, external SD-card access, CPU affinity and some desktop applications depend on device and repository support. They may not work on every Android device.
+- The installer modifies packages, service scripts, desktop launchers and configuration files inside the Kali rootfs. Review the scripts before running them.
+- Use penetration-testing tools only on systems and networks you own or have explicit permission to assess.
 
 ## Project files
 
-- `kali-instan.sh` — Kali NetHunter Full installer.
-- `README.md` — English installation, usage, and screenshot guide.
+- `kali nethunter.sh/kali-instan.sh` — main installer.
+- `kali nethunter.sh/tasks.sh` — installation and feature tasks.
+- `kali nethunter.sh/ui.sh` — terminal UI and progress utilities.
+- `README.md` — project documentation and feature guide.
 
 ## License
 
-No license is specified yet. Unless a license is added, normal copyright restrictions apply.
+The repository includes a `LICENSE` file. Review that file for the applicable license terms.
